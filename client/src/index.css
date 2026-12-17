@@ -1,10 +1,19 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Allura&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
-:root {
-  font-family: Inter, system-ui, sans-serif;
-  color: #171717;
-  background: #F7F0E5;
+@theme {
+  /* Colors */
+  --color-brand: #A83232;
+  --color-brand-dark: #872727;
+  --color-cream: #F7F0E5;
+  --color-beige: #E9DDD0;
+  --color-ink: #171717;
+
+  /* Fonts */
+  --font-logo: "Allura", cursive;
+  --font-sans: "DM Sans", sans-serif;
+  --font-serif: "Playfair Display", serif;
 }
 
 * {
@@ -15,4 +24,14 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background: #F7F0E5;
+  color: #171717;
+  font-family: "DM Sans", sans-serif;
+}
+
+button,
+a,
+select,
+[role="button"] {
+  cursor: pointer;
 }
