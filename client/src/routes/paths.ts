@@ -6,4 +6,5 @@ export const ROUTES = {
 
   STUDENT: "/student",
   ADMIN: "/admin",
+  FORGOT_PASSWORD: "/forgot-password",
 };

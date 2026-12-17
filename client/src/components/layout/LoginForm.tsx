@@ -82,13 +82,12 @@ function LoginForm() {
         />
 
         <div className="flex justify-end">
-          <button
-            type="button"
+          <Link
+            to="/forgot-password"
             className="text-sm text-cream/80 hover:text-white transition-colors"
-            onClick={() => toast.info("Password recovery will be available soon.")}
           >
             Forgot password?
-          </button>
+          </Link>
         </div>
 
         <Button
