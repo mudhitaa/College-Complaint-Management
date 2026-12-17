@@ -1,10 +1,19 @@
 
-import { Link } from "react-router-dom";
-import Button from "../ui/Button";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+
+import { registerSchema, type RegisterFormData } from "../../schemas/authSchema";
+import { registerUser } from "../../services/authService";
+
 import Input from "../ui/Input";
 import Select from "../ui/Select";
+import PasswordInput from "../ui/PasswordInput";
+import Button from "../ui/Button";
 
-const departments = [
+const departmentOptions = [
   { label: "Computer Engineering", value: "Computer Engineering" },
   { label: "Civil Engineering", value: "Civil Engineering" },
   { label: "Electrical Engineering", value: "Electrical Engineering" },
@@ -12,74 +21,117 @@ const departments = [
   { label: "BCA", value: "BCA" },
   { label: "Administration", value: "Administration" },
   { label: "IT Department", value: "IT Department" },
+  { label: "Account", value: "Account" },
   { label: "Other", value: "Other" },
 ];
 
 function RegisterForm() {
+  const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RegisterFormData>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      department: "",
+      password: "",
+      confirmPassword: "",
+    },
+  });
+
+  const onSubmit = async (data: RegisterFormData) => {
+    try {
+      setIsLoading(true);
+
+      await registerUser({
+        name: data.name,
+        email: data.email,
+        password: data.password,
+        department: data.department,
+      });
+
+      toast.success("Registration successful! Please log in.");
+
+      navigate("/login");
+    } catch (error) {
+      const message =
+        error instanceof Error && "response" in error
+          ? (error as { response?: { data?: { message?: string } } })
+              .response?.data?.message
+          : undefined;
+
+      toast.error(message || "Registration failed. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="w-full max-w-md">
-      <div className="mb-6">
-        <h2 className="font-heading text-3xl sm:text-4xl font-semibold text-cream">
+      <div className="mb-7">
+        <h2 className="font-heading text-3xl font-semibold text-cream">
           Create Account
         </h2>
-
-        <p className="text-cream/80 mt-2 text-sm sm:text-base">
-          Join CampusCare and make your voice heard.
+        <p className="mt-2 text-sm text-cream/80">
+          Join your campus community.
         </p>
       </div>
 
-      <form className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Input
-          type="text"
-          name="name"
-          placeholder="Full name"
-          autoComplete="name"
-          required
+          placeholder="Enter your full name"
+          {...register("name")}
+          error={errors.name?.message}
         />
 
         <Input
           type="email"
-          name="email"
-          placeholder="Email address"
-          autoComplete="email"
-          required
+          placeholder="Enter your email"
+          {...register("email")}
+          error={errors.email?.message}
         />
 
         <Select
-          name="department"
-          options={departments}
+          options={departmentOptions}
           placeholder="Select your department"
-          required
+          {...register("department")}
+          error={errors.department?.message}
         />
 
-        <Input
-          type="password"
-          name="password"
-          placeholder="Password"
-          autoComplete="new-password"
-          required
+        <PasswordInput
+          placeholder="Create a password"
+          {...register("password")}
+          error={errors.password?.message}
         />
 
-        <Input
-          type="password"
-          name="confirmPassword"
-          placeholder="Confirm password"
-          autoComplete="new-password"
-          required
+        <PasswordInput
+          placeholder="Confirm your password"
+          {...register("confirmPassword")}
+          error={errors.confirmPassword?.message}
         />
 
-        <Button type="submit" fullWidth>
-          Create Account
+        <Button
+          type="submit"
+          fullWidth
+          size="large"
+          disabled={isLoading}
+        >
+          {isLoading ? "Creating Account..." : "Create Account"}
         </Button>
       </form>
 
-      <p className="text-center text-sm text-cream/90 mt-6">
+      <p className="mt-6 text-center text-sm text-cream/90">
         Already have an account?{" "}
         <Link
           to="/login"
-          className="font-semibold text-cream underline underline-offset-4 hover:text-white"
+          className="font-semibold text-white underline underline-offset-4 hover:text-cream"
         >
-          Sign In
+          Log in
         </Link>
       </p>
     </div>

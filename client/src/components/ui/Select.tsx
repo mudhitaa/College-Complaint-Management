@@ -50,6 +50,7 @@ function Select({
         className={`w-full rounded-lg border bg-white outline-none transition-all duration-200
           disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed
           ${sizes[size]}
+          text-ink [&:has(option[value=""]:checked)]:text-gray-400
           ${
             error
               ? "border-red-600 focus:ring-2 focus:ring-red-100"
