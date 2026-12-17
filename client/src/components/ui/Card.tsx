@@ -1,16 +1,19 @@
+
 import type { HTMLAttributes } from "react";
 
 type CardProps = HTMLAttributes<HTMLDivElement> & {
   padding?: "small" | "medium" | "large";
+  hover?: boolean;
 };
 
 function Card({
   children,
   padding = "medium",
+  hover = false,
   className = "",
   ...props
 }: CardProps) {
-  const paddingStyles = {
+  const paddings = {
     small: "p-4",
     medium: "p-6",
     large: "p-8",
@@ -18,8 +21,10 @@ function Card({
 
   return (
     <div
-      className={`bg-white rounded-2xl border border-beige shadow-sm
-        ${paddingStyles[padding]} ${className}`}
+      className={`bg-white border border-beige rounded-xl shadow-sm
+        ${paddings[padding]}
+        ${hover ? "transition-all duration-200 hover:shadow-md hover:-translate-y-1" : ""}
+        ${className}`}
       {...props}
     >
       {children}
