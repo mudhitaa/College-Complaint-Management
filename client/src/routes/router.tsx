@@ -10,7 +10,7 @@ import AdminDashboard from "../pages/admin/AdminDashboard";
 
 import PublicRoute from "../components/auth/PublicRoute";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
-import DashboardLayout from "../components/layout/DashboardLayout";
+import DashboardLayout from "../components/layout/dashboard/DashboardLayout";
 import { ROUTES } from "./paths";
 
 export const router = createBrowserRouter([

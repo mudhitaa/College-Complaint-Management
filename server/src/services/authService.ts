@@ -5,6 +5,12 @@ import bcrypt from "bcryptjs";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import User from "../models/User.js";
 
+const COLLEGE_EMAIL_DOMAIN = "@wonderland.edu.np";
+
+const isCollegeEmail = (email: string): boolean => {
+  return email.toLowerCase().endsWith(COLLEGE_EMAIL_DOMAIN);
+};
+
 // Custom error for authentication-related failures
 export class AuthServiceError extends Error {
   statusCode: number;
@@ -53,6 +59,12 @@ export const registerUserService = async (data: {
   }
 
   const normalizedEmail = email.trim().toLowerCase();
+  if (!isCollegeEmail(normalizedEmail)) {
+    throw new AuthServiceError(
+      "Please use your official college email (@wonderland.edu.np)",
+      400
+    );
+  }
 
   const existingUser = await User.findOne({
     email: normalizedEmail
@@ -186,6 +198,12 @@ export const createAdminService = async (data: {
   }
 
   const normalizedEmail = email.trim().toLowerCase();
+  if (!isCollegeEmail(normalizedEmail)) {
+    throw new AuthServiceError(
+      "Please use your official college email (@wonderland.edu.np)",
+      400
+    );
+  }
 
   const existingUser = await User.findOne({
     email: normalizedEmail

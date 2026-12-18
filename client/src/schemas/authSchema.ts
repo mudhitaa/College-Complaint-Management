@@ -20,9 +20,15 @@ export const registerSchema = z.object({
     .min(2, "Name must be at least 2 characters")
     .max(100, "Name is too long"),
 
-  email: z.string().trim()
-    .min(1, "Email is required")
-    .email("Please enter a valid email address"),
+    email: z
+      .string()
+      .trim()
+      .min(1, "Email is required")
+      .email("Please enter a valid email address")
+      .refine(
+        (email) => email.toLowerCase().endsWith("@wonderland.edu.np"),
+        "Please use your official college email (@wonderland.edu.np)"
+      ),
 
   academicDepartment: z.string()
     .min(1, "Please select your academic department"),
