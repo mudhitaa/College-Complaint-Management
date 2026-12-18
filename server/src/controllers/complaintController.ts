@@ -8,191 +8,201 @@ import {
   getAllComplaintsService,
   updateComplaintService,
   getComplaintHistoryService,
-  ComplaintServiceError
+  ComplaintServiceError,
 } from "../services/complaintService.js";
 
 // Helper for handling complaint errors
 const handleComplaintError = (
   error: unknown,
   res: Response,
-  operation: string,
-  serverMessage: string
+  operation: string
 ) => {
+  console.error(`Error ${operation}:`, error);
+
   if (error instanceof ComplaintServiceError) {
     return res.status(error.statusCode).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 
-  console.error(`${operation} error:`, error);
-
   return res.status(500).json({
     success: false,
-    message: serverMessage
+    message: `An error occurred while ${operation}`,
   });
 };
 
-// 1. SUBMIT COMPLAINT
-// POST /api/complaints
-export const createComplaint = async (req: Request, res: Response) => {
+// 1. CREATE COMPLAINT
+export const createComplaint = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    const { title, description, category, department } = req.body;
+    const { title, description, category } = req.body;
 
     const complaint = await createComplaintService(
-      { title, description, category, department },
+      {
+        title,
+        description,
+        category,
+      },
       req.user!.userId
     );
 
     return res.status(201).json({
       success: true,
       message: "Complaint submitted successfully",
-      complaint
+      complaint,
     });
   } catch (error) {
-    return handleComplaintError(
-      error,
-      res,
-      "Complaint submission",
-      "Server error while submitting complaint"
-    );
+    return handleComplaintError(error, res, "submitting complaint");
   }
 };
 
 // 2. GET STUDENT'S COMPLAINTS
-// GET /api/complaints/my-complaints
-export const getMyComplaints = async (req: Request, res: Response) => {
+export const getMyComplaints = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    const complaints = await getMyComplaintsService(req.user!.userId);
+    const complaints = await getMyComplaintsService(
+      req.user!.userId
+    );
 
     return res.status(200).json({
       success: true,
-      count: complaints.length,
-      complaints
+      complaints,
     });
   } catch (error) {
     return handleComplaintError(
       error,
       res,
-      "Fetching complaints",
-      "Server error while fetching complaints"
+      "fetching your complaints"
     );
   }
 };
 
 // 3. GET SINGLE COMPLAINT
-// GET /api/complaints/:id
-export const getComplaintById = async (req: Request, res: Response) => {
+export const getComplaintById = async (
+  req: Request,
+  res: Response
+) => {
   try {
     const complaint = await getComplaintByIdService(
-       String(req.params.id),
+      String(req.params.id),
       req.user!.userId,
       req.user!.role
     );
 
     return res.status(200).json({
       success: true,
-      complaint
+      complaint,
     });
   } catch (error) {
     return handleComplaintError(
       error,
       res,
-      "Fetching complaint",
-      "Server error while fetching complaint"
+      "fetching complaint"
     );
   }
 };
 
-// 4. GET ALL COMPLAINTS
-// GET /api/complaints
-export const getAllComplaints = async (req: Request, res: Response) => {
-  try {
-    const {
-      search,
-      department,
-      category,
-      status,
-      priority,
-      from,
-      to,
-      sort
-    } = req.query;
+// Helper to safely read query string values
+const getQueryString = (value: unknown): string | undefined => {
+  return typeof value === "string" ? value : undefined;
+};
 
+// 4. GET ALL COMPLAINTS (ADMIN)
+export const getAllComplaints = async (
+  req: Request,
+  res: Response
+) => {
+  try {
     const complaints = await getAllComplaintsService({
-      search: search as string | undefined,
-      department: department as string | undefined,
-      category: category as string | undefined,
-      status: status as string | undefined,
-      priority: priority as string | undefined,
-      from: from as string | undefined,
-      to: to as string | undefined,
-      sort: sort as string | undefined
+      search: getQueryString(req.query.search),
+      assignedDepartment: getQueryString(
+        req.query.assignedDepartment
+      ),
+      category: getQueryString(req.query.category),
+      status: getQueryString(req.query.status),
+      priority: getQueryString(req.query.priority),
+      from: getQueryString(req.query.from),
+      to: getQueryString(req.query.to),
+      sort: getQueryString(req.query.sort),
     });
 
     return res.status(200).json({
       success: true,
-      count: complaints.length,
-      complaints
+      complaints,
     });
   } catch (error) {
     return handleComplaintError(
       error,
       res,
-      "Fetching filtered complaints",
-      "Server error while fetching complaints"
+      "fetching complaints"
     );
   }
 };
 
-// 5. UPDATE COMPLAINT
-// PATCH /api/complaints/:id
-export const updateComplaint = async (req: Request, res: Response) => {
+// 5. UPDATE COMPLAINT (ADMIN)
+export const updateComplaint = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    const { status, priority, department, rejectionReason } = req.body;
+    const {
+      status,
+      priority,
+      assignedDepartment,
+      rejectionReason,
+    } = req.body;
 
     const complaint = await updateComplaintService(
-       String(req.params.id),
+      String(req.params.id),
       req.user!.userId,
-      { status, priority, department, rejectionReason }
+      {
+        status,
+        priority,
+        assignedDepartment,
+        rejectionReason,
+      }
     );
 
     return res.status(200).json({
       success: true,
       message: "Complaint updated successfully",
-      complaint
+      complaint,
     });
   } catch (error) {
     return handleComplaintError(
       error,
       res,
-      "Updating complaint",
-      "Server error while updating complaint"
+      "updating complaint"
     );
   }
 };
 
 // 6. GET COMPLAINT HISTORY
-// GET /api/complaints/:id/history
-export const getComplaintHistory = async (req: Request, res: Response) => {
+export const getComplaintHistory = async (
+  req: Request,
+  res: Response
+) => {
   try {
     const history = await getComplaintHistoryService(
-       String(req.params.id),
+      String(req.params.id),
       req.user!.userId,
       req.user!.role
     );
 
     return res.status(200).json({
       success: true,
-      count: history.length,
-      history
+      history,
     });
   } catch (error) {
     return handleComplaintError(
       error,
       res,
-      "Fetching complaint history",
-      "Server error while fetching complaint history"
+      "fetching complaint history"
     );
   }
 };

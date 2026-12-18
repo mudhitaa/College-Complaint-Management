@@ -7,10 +7,9 @@ export interface AuthUser {
   name: string;
   email: string;
   role: "student" | "admin";
-  department?: string;
+  academicDepartment?: string;
 }
 
-// Common response returned by login and registration
 export interface AuthResponse {
   success: boolean;
   message: string;
@@ -18,15 +17,13 @@ export interface AuthResponse {
   user: AuthUser;
 }
 
-// Data required for registration
 export interface RegisterRequest {
   name: string;
   email: string;
   password: string;
-  department: string;
+  academicDepartment: string;
 }
 
-// Data required for login
 export interface LoginRequest {
   email: string;
   password: string;

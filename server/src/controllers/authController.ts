@@ -14,13 +14,13 @@ import {
 // REGISTER STUDENT
 export const registerUser = async (req: Request, res: Response) => {
   try {
-    const { name, email, password, department } = req.body;
+    const { name, email, password, academicDepartment } = req.body;
 
     const result = await registerUserService({
       name,
       email,
       password,
-      department
+      academicDepartment
     });
 
     return res.status(201).json({

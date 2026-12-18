@@ -5,7 +5,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
-import { registerSchema, type RegisterFormData } from "../../schemas/authSchema";
+import {
+  registerSchema,
+  type RegisterFormData,
+} from "../../schemas/authSchema";
+
 import { registerUser } from "../../services/authService";
 
 import Input from "../ui/Input";
@@ -19,9 +23,9 @@ const departmentOptions = [
   { label: "Electrical Engineering", value: "Electrical Engineering" },
   { label: "CSIT", value: "CSIT" },
   { label: "BCA", value: "BCA" },
-  { label: "Administration", value: "Administration" },
-  { label: "IT Department", value: "IT Department" },
-  { label: "Account", value: "Account" },
+  { label: "BBA", value: "BBA" },
+  { label: "BBS", value: "BBS" },
+  { label: "BBM", value: "BBM" },
   { label: "Other", value: "Other" },
 ];
 
@@ -38,7 +42,7 @@ function RegisterForm() {
     defaultValues: {
       name: "",
       email: "",
-      department: "",
+      academicDepartment: "",
       password: "",
       confirmPassword: "",
     },
@@ -52,7 +56,7 @@ function RegisterForm() {
         name: data.name,
         email: data.email,
         password: data.password,
-        department: data.department,
+        academicDepartment: data.academicDepartment,
       });
 
       toast.success("Registration successful! Please log in.");
@@ -77,6 +81,7 @@ function RegisterForm() {
         <h2 className="font-heading text-3xl font-semibold text-cream">
           Create Account
         </h2>
+
         <p className="mt-2 text-sm text-cream/80">
           Join your campus community.
         </p>
@@ -98,9 +103,9 @@ function RegisterForm() {
 
         <Select
           options={departmentOptions}
-          placeholder="Select your department"
-          {...register("department")}
-          error={errors.department?.message}
+          placeholder="Select your academic department"
+          {...register("academicDepartment")}
+          error={errors.academicDepartment?.message}
         />
 
         <PasswordInput

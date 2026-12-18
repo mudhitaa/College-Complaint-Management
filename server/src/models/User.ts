@@ -6,7 +6,7 @@ export interface IUser extends Document {
   email: string;
   password: string;
   role: "student" | "admin";
-  department?: string;
+  academicDepartment?: string;
   createdAt: Date;
 }
 
@@ -27,10 +27,10 @@ const userSchema = new Schema<IUser>(
     },
 
     password: {
-        type: String,
-        required: true,
-        select: false
-        },
+      type: String,
+      required: true,
+      select: false
+    },
 
     role: {
       type: String,
@@ -38,7 +38,7 @@ const userSchema = new Schema<IUser>(
       default: "student"
     },
 
-    department: {
+    academicDepartment: {
       type: String,
       trim: true
     }

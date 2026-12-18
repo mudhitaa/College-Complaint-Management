@@ -5,7 +5,7 @@ export interface IComplaint extends Document {
   title: string;
   description: string;
   category: string;
-  department: string;
+  assignedDepartment?: string;
   submittedBy: mongoose.Types.ObjectId;
   status: "submitted" | "in-progress" | "resolved" | "closed" | "rejected";
   priority: "low" | "medium" | "high";
@@ -34,9 +34,8 @@ const complaintSchema = new Schema<IComplaint>(
       trim: true
     },
 
-    department: {
+    assignedDepartment: {
       type: String,
-      required: true,
       trim: true
     },
 

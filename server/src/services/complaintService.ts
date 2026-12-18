@@ -19,7 +19,7 @@ const validStatuses = [
   "in-progress",
   "resolved",
   "closed",
-  "rejected"
+  "rejected",
 ];
 
 const validPriorities = ["low", "medium", "high"];
@@ -30,15 +30,14 @@ export const createComplaintService = async (
     title: string;
     description: string;
     category: string;
-    department: string;
   },
   userId: string
 ) => {
-  const { title, description, category, department } = data;
+  const { title, description, category } = data;
 
-  if (!title || !description || !category || !department) {
+  if (!title || !description || !category) {
     throw new ComplaintServiceError(
-      "Please provide title, description, category and department",
+      "Please provide title, description and category",
       400
     );
   }
@@ -47,8 +46,7 @@ export const createComplaintService = async (
     title,
     description,
     category,
-    department,
-    submittedBy: userId
+    submittedBy: userId,
   });
 
   await ComplaintUpdate.create({
@@ -57,7 +55,7 @@ export const createComplaintService = async (
     action: "complaint_submitted",
     field: "status",
     newValue: "submitted",
-    comment: "Complaint submitted by student"
+    comment: "Complaint submitted by student",
   });
 
   return complaint;
@@ -66,7 +64,7 @@ export const createComplaintService = async (
 // 2. GET STUDENT'S COMPLAINTS
 export const getMyComplaintsService = async (userId: string) => {
   return Complaint.find({
-    submittedBy: userId
+    submittedBy: userId,
   }).sort({ createdAt: -1 });
 };
 
@@ -80,8 +78,10 @@ export const getComplaintByIdService = async (
     throw new ComplaintServiceError("Invalid complaint ID", 400);
   }
 
-  const complaint = await Complaint.findById(id)
-    .populate("submittedBy", "name email");
+  const complaint = await Complaint.findById(id).populate(
+    "submittedBy",
+    "name email"
+  );
 
   if (!complaint) {
     throw new ComplaintServiceError("Complaint not found", 404);
@@ -109,7 +109,7 @@ export const getComplaintByIdService = async (
 // 4. GET ALL COMPLAINTS WITH FILTERS
 export const getAllComplaintsService = async (filters: {
   search?: string;
-  department?: string;
+  assignedDepartment?: string;
   category?: string;
   status?: string;
   priority?: string;
@@ -119,13 +119,13 @@ export const getAllComplaintsService = async (filters: {
 }) => {
   const {
     search,
-    department,
+    assignedDepartment,
     category,
     status,
     priority,
     from,
     to,
-    sort
+    sort,
   } = filters;
 
   const filter: Record<string, any> = {};
@@ -141,20 +141,20 @@ export const getAllComplaintsService = async (filters: {
 
     filter.$or = [
       { title: { $regex: escapedSearch, $options: "i" } },
-      { description: { $regex: escapedSearch, $options: "i" } }
+      { description: { $regex: escapedSearch, $options: "i" } },
     ];
   }
 
-  // Filter by department
-  if (department) {
-    const escapedDepartment = department.trim().replace(
+  // Filter by assigned department
+  if (assignedDepartment) {
+    const escapedDepartment = assignedDepartment.trim().replace(
       /[.*+?^${}()|[\]\\]/g,
       "\\$&"
     );
 
-    filter.department = {
+    filter.assignedDepartment = {
       $regex: `^${escapedDepartment}$`,
-      $options: "i"
+      $options: "i",
     };
   }
 
@@ -167,19 +167,11 @@ export const getAllComplaintsService = async (filters: {
 
     filter.category = {
       $regex: `^${escapedCategory}$`,
-      $options: "i"
+      $options: "i",
     };
   }
 
   // Filter by status
-  const validStatuses = [
-    "submitted",
-    "in-progress",
-    "resolved",
-    "closed",
-    "rejected"
-  ];
-
   if (status) {
     if (!validStatuses.includes(status)) {
       throw new ComplaintServiceError("Invalid complaint status", 400);
@@ -189,8 +181,6 @@ export const getAllComplaintsService = async (filters: {
   }
 
   // Filter by priority
-  const validPriorities = ["low", "medium", "high"];
-
   if (priority) {
     if (!validPriorities.includes(priority)) {
       throw new ComplaintServiceError("Invalid complaint priority", 400);
@@ -225,8 +215,10 @@ export const getAllComplaintsService = async (filters: {
   }
 
   // Fetch matching complaints
-  let query = Complaint.find(filter)
-    .populate("submittedBy", "name email");
+  let query = Complaint.find(filter).populate(
+    "submittedBy",
+    "name email"
+  );
 
   if (sort === "oldest") {
     query = query.sort({ createdAt: 1 });
@@ -241,7 +233,7 @@ export const getAllComplaintsService = async (filters: {
     const priorityOrder: Record<string, number> = {
       high: 3,
       medium: 2,
-      low: 1
+      low: 1,
     };
 
     complaints.sort((a, b) => {
@@ -255,18 +247,23 @@ export const getAllComplaintsService = async (filters: {
   return complaints;
 };
 
-// 5. UPDATE COMPLAINT
+// 5. UPDATE COMPLAINT (ADMIN)
 export const updateComplaintService = async (
   id: string,
   userId: string,
   data: {
     status?: string;
     priority?: string;
-    department?: string;
+    assignedDepartment?: string;
     rejectionReason?: string;
   }
 ) => {
-  const { status, priority, department, rejectionReason } = data;
+  const {
+    status,
+    priority,
+    assignedDepartment,
+    rejectionReason,
+  } = data;
 
   if (!mongoose.isValidObjectId(id)) {
     throw new ComplaintServiceError("Invalid complaint ID", 400);
@@ -282,11 +279,11 @@ export const updateComplaintService = async (
   const oldValues = {
     status: complaint.status,
     priority: complaint.priority,
-    department: complaint.department,
-    rejectionReason: complaint.rejectionReason
+    assignedDepartment: complaint.assignedDepartment,
+    rejectionReason: complaint.rejectionReason,
   };
 
-  // Validate status
+  // Validate and update status
   if (status !== undefined) {
     if (!validStatuses.includes(status)) {
       throw new ComplaintServiceError("Invalid complaint status", 400);
@@ -295,7 +292,7 @@ export const updateComplaintService = async (
     complaint.status = status as typeof complaint.status;
   }
 
-  // Validate priority
+  // Validate and update priority
   if (priority !== undefined) {
     if (!validPriorities.includes(priority)) {
       throw new ComplaintServiceError("Invalid complaint priority", 400);
@@ -304,13 +301,19 @@ export const updateComplaintService = async (
     complaint.priority = priority as typeof complaint.priority;
   }
 
-  // Update department
-  if (department !== undefined) {
-    if (typeof department !== "string" || !department.trim()) {
-      throw new ComplaintServiceError("Invalid department", 400);
+  // Update assigned department
+  if (assignedDepartment !== undefined) {
+    if (
+      typeof assignedDepartment !== "string" ||
+      !assignedDepartment.trim()
+    ) {
+      throw new ComplaintServiceError(
+        "Invalid assigned department",
+        400
+      );
     }
 
-    complaint.department = department.trim();
+    complaint.assignedDepartment = assignedDepartment.trim();
   }
 
   // Handle rejection reason
@@ -340,7 +343,7 @@ export const updateComplaintService = async (
       action: "status_changed",
       field: "status",
       oldValue: oldValues.status,
-      newValue: complaint.status
+      newValue: complaint.status,
     });
   }
 
@@ -351,18 +354,21 @@ export const updateComplaintService = async (
       action: "priority_changed",
       field: "priority",
       oldValue: oldValues.priority,
-      newValue: complaint.priority
+      newValue: complaint.priority,
     });
   }
 
-  if (department !== undefined && department !== oldValues.department) {
+  if (
+    assignedDepartment !== undefined &&
+    assignedDepartment.trim() !== oldValues.assignedDepartment
+  ) {
     historyEntries.push({
       complaint: complaint._id,
       updatedBy: userId,
       action: "department_changed",
-      field: "department",
-      oldValue: oldValues.department,
-      newValue: complaint.department
+      field: "assignedDepartment",
+      oldValue: oldValues.assignedDepartment,
+      newValue: complaint.assignedDepartment,
     });
   }
 
@@ -376,7 +382,7 @@ export const updateComplaintService = async (
       action: "complaint_rejected",
       field: "rejectionReason",
       oldValue: oldValues.rejectionReason,
-      newValue: complaint.rejectionReason
+      newValue: complaint.rejectionReason,
     });
   }
 
@@ -417,7 +423,7 @@ export const getComplaintHistoryService = async (
   }
 
   const history = await ComplaintUpdate.find({
-    complaint: id
+    complaint: id,
   })
     .populate("updatedBy", "name email role")
     .sort({ createdAt: 1 });

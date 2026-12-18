@@ -34,9 +34,9 @@ export const registerUserService = async (data: {
   name: string;
   email: string;
   password: string;
-  department?: string;
+  academicDepartment?: string;
 }) => {
-  const { name, email, password, department } = data;
+  const { name, email, password, academicDepartment } = data;
 
   if (!name || !email || !password) {
     throw new AuthServiceError(
@@ -71,7 +71,7 @@ export const registerUserService = async (data: {
     name: name.trim(),
     email: normalizedEmail,
     password: hashedPassword,
-    department,
+    academicDepartment,
     role: "student"
   });
 
@@ -84,7 +84,7 @@ export const registerUserService = async (data: {
       name: user.name,
       email: user.email,
       role: user.role,
-      department: user.department
+      academicDepartment: user.academicDepartment
     }
   };
 };
@@ -137,7 +137,7 @@ export const loginUserService = async (data: {
       name: user.name,
       email: user.email,
       role: user.role,
-      department: user.department
+      academicDepartment: user.academicDepartment
     }
   };
 };
