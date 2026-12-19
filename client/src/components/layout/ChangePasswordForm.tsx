@@ -22,7 +22,6 @@ function ChangePasswordForm() {
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors, isSubmitting },
   } = useForm<ChangePasswordFormData>({
     resolver: zodResolver(changePasswordSchema),
@@ -53,37 +52,42 @@ function ChangePasswordForm() {
     }
   };
 
-  return (
+    return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-      <PasswordInput
+        <PasswordInput
         label="Current Password"
+        placeholder="Enter your current password"
         {...register("currentPassword")}
         error={errors.currentPassword?.message}
-      />
+        />
 
-      <PasswordInput
-        label="New Password"      
+        <PasswordInput
+        label="New Password"
+        placeholder="Enter your new password"
         {...register("newPassword")}
         error={errors.newPassword?.message}
-      />
+        />
 
-      <PasswordInput
+        <PasswordInput
         label="Confirm New Password"
+        placeholder="Re-enter your new password"
         {...register("confirmPassword")}
         error={errors.confirmPassword?.message}
-      />
+        />
 
-      <div className="pt-2">
+        <div className="pt-2">
         <Button
-          type="submit"
-          variant="primary"
-          disabled={isSubmitting}
+            type="submit"
+            variant="primary"
+            size="large"
+            fullWidth
+            disabled={isSubmitting}
         >
-          {isSubmitting ? "Changing Password..." : "Change Password"}
+            {isSubmitting ? "Saving Password..." : "Save"}
         </Button>
-      </div>
+        </div>
     </form>
-  );
+    );
 }
 
 export default ChangePasswordForm;
