@@ -29,6 +29,11 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
 // Register a student
 export const registerUser = async (
   data: RegisterRequest
@@ -42,5 +47,24 @@ export const loginUser = async (
   data: LoginRequest
 ): Promise<AuthResponse> => {
   const response = await api.post<AuthResponse>("/auth/login", data);
+  return response.data;
+};
+
+export const changePassword = async (
+  data: ChangePasswordRequest
+) => {
+  const response = await api.patch(
+    "/auth/change-password",
+    data
+  );
+
+  return response.data;
+};
+
+export const updateStudentName = async (name: string) => {
+  const response = await api.patch("/auth/update-name", {
+    name,
+  });
+
   return response.data;
 };

@@ -7,7 +7,7 @@ import ForgotPassword from "../pages/auth/ForgotPassword";
 
 import StudentDashboard from "../pages/student/StudentDashboard";
 import AdminDashboard from "../pages/admin/AdminDashboard";
-
+import AccountSettings from "../pages/account/AccountSettings";
 import PublicRoute from "../components/auth/PublicRoute";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 import DashboardLayout from "../components/layout/dashboard/DashboardLayout";
@@ -49,6 +49,10 @@ export const router = createBrowserRouter([
             path: ROUTES.STUDENT,
             element: <StudentDashboard />,
           },
+         {
+            path: `${ROUTES.STUDENT}/settings`,
+            element: <AccountSettings />,
+          }, 
         ],
       },
     ],
@@ -64,6 +68,10 @@ export const router = createBrowserRouter([
           {
             path: ROUTES.ADMIN,
             element: <AdminDashboard />,
+          },
+          {
+            path: `${ROUTES.ADMIN}/settings`,
+            element: <AccountSettings />,
           },
         ],
       },

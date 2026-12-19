@@ -8,7 +8,9 @@ import {
   registerUserService,
   loginUserService,
   createAdminService,
-  AuthServiceError
+  AuthServiceError,
+  changePasswordService,
+  updateStudentNameService,
 } from "../services/authService.js";
 
 // REGISTER STUDENT
@@ -107,6 +109,66 @@ export const createAdmin = async (req: Request, res: Response) => {
     return res.status(500).json({
       success: false,
       message: "Server error while creating admin account"
+    });
+  }
+};
+
+// CHANGE PASSWORD
+export const changePassword = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const result = await changePasswordService(
+      req.user!.userId,
+      req.body
+    );
+
+    return res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    if (error instanceof AuthServiceError) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong while changing your password",
+    });
+  }
+};
+
+//change name
+export const updateStudentName = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const result = await updateStudentNameService(
+      req.user!.userId,
+      req.body.name
+    );
+
+    return res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    if (error instanceof AuthServiceError) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update name",
     });
   }
 };

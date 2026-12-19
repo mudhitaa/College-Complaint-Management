@@ -1,7 +1,7 @@
 
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-
+import User from "../models/User.js";
 // Define the structure of our JWT payload
 interface JwtPayload {
   userId: string;
@@ -18,7 +18,15 @@ declare global {
 }
 
 // Verify whether the user is logged in
-export const protect = (
+
+interface AuthTokenPayload extends JwtPayload {
+  userId: string;
+  role: "student" | "admin";
+  tokenVersion: number;
+}
+
+// Verify whether the user is logged in
+export const protect = async (
   req: Request,
   res: Response,
   next: NextFunction
@@ -26,15 +34,13 @@ export const protect = (
   try {
     const authHeader = req.headers.authorization;
 
-    // Check whether token exists
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.status(401).json({
         success: false,
-        message: "Not authorized. Please log in."
+        message: "Not authorized. Please log in.",
       });
     }
 
-    // Extract token
     const token = authHeader.split(" ")[1];
 
     const secret = process.env.JWT_SECRET;
@@ -43,24 +49,59 @@ export const protect = (
       throw new Error("JWT_SECRET is not defined");
     }
 
-    // Verify token
-    const decoded = jwt.verify(token, secret) as JwtPayload;
+    const decoded = jwt.verify(
+      token,
+      secret
+    ) as AuthTokenPayload;
 
-    // Attach user information to request
+    // Reject tokens that don't contain a valid token version
+    if (
+      typeof decoded.tokenVersion !== "number" ||
+      !decoded.userId ||
+      !decoded.role
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid session. Please log in again.",
+      });
+    }
+
+    // Find the current user in the database
+    const user = await User.findById(decoded.userId);
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Account not found. Please log in again.",
+      });
+    }
+
+    // Check whether the token has been invalidated
+    if (
+      decoded.tokenVersion !== user.tokenVersion ||
+      decoded.role !== user.role
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Your session has expired. Please log in again.",
+      });
+    }
+
+    // Attach authenticated user information
     req.user = {
-      userId: decoded.userId,
-      role: decoded.role
+      userId: user._id.toString(),
+      role: user.role,
     };
 
     next();
-
   } catch (error) {
     return res.status(401).json({
       success: false,
-      message: "Invalid or expired token"
+      message: "Invalid or expired token",
     });
   }
 };
+
 
 // Check whether the user is an admin
 export const adminOnly = (

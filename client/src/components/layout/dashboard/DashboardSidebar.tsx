@@ -6,7 +6,6 @@ import {
   PlusCircle,
   History,
   Search,
-  Settings,
   LogOut,
   X,
 } from "lucide-react";
@@ -34,14 +33,14 @@ function DashboardSidebar({
           { label: "All Complaints", path: "/admin/complaints", icon: FileText },
           { label: "Search Complaints", path: "/admin/search", icon: Search },
           { label: "Complaint History", path: "/admin/history", icon: History },
-          { label: "Settings", path: "/admin/settings", icon: Settings },
+          
         ]
       : [
           { label: "Dashboard", path: "/student", icon: LayoutDashboard },
           { label: "My Complaints", path: "/student/complaints", icon: FileText },
           { label: "Submit Complaint", path: "/student/submit", icon: PlusCircle },
           { label: "Complaint History", path: "/student/history", icon: History },
-          { label: "Settings", path: "/student/settings", icon: Settings },
+          
         ];
 
   return (
@@ -51,7 +50,7 @@ function DashboardSidebar({
       }`}
     >
       {/* Logo */}
-      <div className="flex min-h-28 items-center bg-cream px-6 py-5">
+      <div className="flex min-h-28 items-center bg-cream px-8 py-5">
         <div>
           <Logo to={basePath} size="large" />
           <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-dark/70">

@@ -23,17 +23,29 @@ export class AuthServiceError extends Error {
 }
 
 // Generate JWT token
-const generateToken = (userId: string, role: string): string => {
+
+const generateToken = (
+  userId: string,
+  role: string,
+  tokenVersion: number
+): string => {
   const secret = process.env.JWT_SECRET;
 
   if (!secret) {
     throw new Error("JWT_SECRET is not defined");
   }
 
-  const expiresIn = (process.env.JWT_EXPIRES_IN || "1d") as SignOptions["expiresIn"];
+  const expiresIn = (
+    process.env.JWT_EXPIRES_IN || "1d"
+  ) as SignOptions["expiresIn"];
 
-  return jwt.sign({ userId, role }, secret, { expiresIn });
+  return jwt.sign(
+    { userId, role, tokenVersion },
+    secret,
+    { expiresIn }
+  );
 };
+
 
 // REGISTER STUDENT
 export const registerUserService = async (data: {
@@ -87,7 +99,11 @@ export const registerUserService = async (data: {
     role: "student"
   });
 
-  const token = generateToken(user._id.toString(), user.role);
+  const token = generateToken(
+  user._id.toString(),
+  user.role,
+  user.tokenVersion
+);
 
   return {
     token,
@@ -140,7 +156,11 @@ export const loginUserService = async (data: {
     );
   }
 
-  const token = generateToken(user._id.toString(), user.role);
+  const token = generateToken(
+    user._id.toString(),
+    user.role,
+    user.tokenVersion
+  );
 
   return {
     token,
@@ -232,5 +252,119 @@ export const createAdminService = async (data: {
       email: admin.email,
       role: admin.role
     }
+  };
+};
+
+// CHANGE PASSWORD
+export const changePasswordService = async (
+  userId: string,
+  data: {
+    currentPassword: string;
+    newPassword: string;
+  }
+) => {
+  const { currentPassword, newPassword } = data;
+
+  if (!currentPassword || !newPassword) {
+    throw new AuthServiceError(
+      "Current password and new password are required",
+      400
+    );
+  }
+
+  if (newPassword.length < 8) {
+    throw new AuthServiceError(
+      "New password must be at least 8 characters long",
+      400
+    );
+  }
+
+  const user = await User.findById(userId).select("+password");
+
+  if (!user) {
+    throw new AuthServiceError("User not found", 404);
+  }
+
+  const isPasswordValid = await bcrypt.compare(
+    currentPassword,
+    user.password
+  );
+
+  if (!isPasswordValid) {
+    throw new AuthServiceError(
+      "Current password is incorrect",
+      400
+    );
+  }
+
+  if (currentPassword === newPassword) {
+    throw new AuthServiceError(
+      "New password must be different from your current password",
+      400
+    );
+  }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+
+    // Invalidate all previously issued tokens
+    user.tokenVersion += 1;
+
+    await user.save();
+
+  return {
+    message: "Password changed successfully"
+  };
+};
+
+export const updateStudentNameService = async (
+  userId: string,
+  name: string
+) => {
+  const normalizedName = name?.trim();
+
+  if (!normalizedName) {
+    throw new AuthServiceError("Full name is required", 400);
+  }
+
+  if (normalizedName.length < 2) {
+    throw new AuthServiceError(
+      "Full name must contain at least 2 characters",
+      400
+    );
+  }
+
+  if (normalizedName.length > 100) {
+    throw new AuthServiceError(
+      "Full name cannot exceed 100 characters",
+      400
+    );
+  }
+
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new AuthServiceError("User not found", 404);
+  }
+
+  if (user.role !== "student") {
+    throw new AuthServiceError(
+      "Only students can update their name through this feature",
+      403
+    );
+  }
+
+  user.name = normalizedName;
+
+  await user.save();
+
+  return {
+    message: "Name updated successfully",
+    user: {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      academicDepartment: user.academicDepartment,
+    },
   };
 };

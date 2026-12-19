@@ -8,6 +8,7 @@ export interface IUser extends Document {
   role: "student" | "admin";
   academicDepartment?: string;
   createdAt: Date;
+  tokenVersion: number;
 }
 
 const userSchema = new Schema<IUser>(
@@ -41,7 +42,12 @@ const userSchema = new Schema<IUser>(
     academicDepartment: {
       type: String,
       trim: true
-    }
+    },
+
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true
